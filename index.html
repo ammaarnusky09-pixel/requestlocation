@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Emaar Enterprise</title>
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+</head>
+
+<body style="font-family: Arial; text-align: center; margin-top: 100px;">
+
+  <h2>Emaar Enterprise</h2>
+
+  <form onsubmit="handleSubmit(event)">
+    <input type="text" id="name" placeholder="Full Name" required><br><br>
+    <input type="text" id="phone" placeholder="Contact Number" required><br><br>
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <p id="msg"></p>
+
+  <script>
+    // INIT EMAILJS
+    emailjs.init("Z4nWZgynQNGdK7jar");
+
+    function handleSubmit(e) {
+      e.preventDefault();
+
+      document.getElementById("msg").innerText = "Requesting location...";
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            sendEmail(lat, lon);
+          },
+          function(error) {
+            document.getElementById("msg").innerText = "Location permission denied.";
+          }
+        );
+      } else {
+        document.getElementById("msg").innerText = "Geolocation not supported.";
+      }
+    }
+
+    function sendEmail(lat, lon) {
+      const params = {
+        name: document.getElementById("name").value,
+        phone: document.getElementById("phone").value,
+        location: lat + ", " + lon
+      };
+
+      document.getElementById("msg").innerText = "Sending data...";
+
+      emailjs.send("service_yhi2vds", "template_hk5wbnk", params)
+        .then(function() {
+          document.getElementById("msg").innerText = "Sent successfully!";
+        })
+        .catch(function(error) {
+          document.getElementById("msg").innerText = "Error sending.";
+          console.log(error);
+        });
+    }
+  </script>
+
+</body>
+</html>
